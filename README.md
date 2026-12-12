@@ -62,7 +62,7 @@ python src/export.py       # Stage 2: EDA + refit on all 1,000,209 ratings -> ou
 
 ---
 
-## 🏗 Animated Architecture
+## 🏗 Architecture
 
 ![CineMatch Animated System Architecture](assets/architecture.svg)
 
@@ -77,7 +77,7 @@ python src/export.py       # Stage 2: EDA + refit on all 1,000,209 ratings -> ou
 
 ---
 
-## 📊 Animated Data Visualisations & Benchmarks
+## 📊 Data Visualisations & Benchmarks
 
 ### 1. Model Benchmarks, Rating Distribution & Rank Tuning
 
