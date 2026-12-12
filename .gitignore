@@ -1,0 +1,15 @@
+# Runtime server state & logs
+.cinematch.pid
+.cinematch.port
+outputs/server.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

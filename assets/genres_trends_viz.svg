@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" role="img" aria-label="CineMatch Animated Genres and Release Decades Visualization">
+  <defs>
+    <linearGradient id="gtBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#170d26"/>
+      <stop offset="100%" stop-color="#0b0714"/>
+    </linearGradient>
+    <linearGradient id="gRoseAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6b8b"/>
+      <stop offset="100%" stop-color="#ffb454"/>
+    </linearGradient>
+    <linearGradient id="gDecBar" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#6cb6ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#9b8cff" stop-opacity="0.95"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: 'Segoe UI', system-ui, sans-serif; }
+      .serif { font-family: Georgia, serif; }
+      .panel { fill: rgba(255,255,255,0.05); stroke: rgba(255,255,255,0.15); stroke-width: 1.2; }
+      .lbl { fill: rgba(244,238,248,0.88); font-size: 12px; }
+      .muted { fill: rgba(244,238,248,0.58); font-size: 11px; }
+      .valAmber { fill: #ffb454; font-size: 11.5px; font-weight: 700; }
+      .valTeal { fill: #4fd1c5; font-size: 11.5px; font-weight: 700; }
+      @keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+      .barH { transform-box: fill-box; transform-origin: left center; animation: growX 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+      .barV { transform-box: fill-box; transform-origin: center bottom; animation: growY 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="420" rx="20" fill="url(#gtBg)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+
+  <!-- Left Panel: Top Genres by Volume & Mean Rating -->
+  <g transform="translate(24, 24)">
+    <rect class="panel" width="560" height="372" rx="16"/>
+    <text x="22" y="34" class="serif" fill="#f4eef8" font-size="20" font-weight="700">Top Genres: Volume vs. Quality</text>
+    <text x="22" y="54" class="sans muted">Comedy &amp; Drama dominate volume; Film-Noir (4.08★) &amp; Documentary (3.93★) lead quality</text>
+
+    <!-- Max volume = 356,580 -> 260px -->
+    <g transform="translate(22, 78)">
+      <text x="0" y="13" class="sans lbl">Comedy</text>
+      <rect x="92" y="2" width="260" height="14" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="92" y="2" width="260" height="14" rx="5" fill="url(#gRoseAmber)"/>
+      <text x="362" y="13" class="sans valAmber">356.6k · 3.52★</text>
+
+      <text x="0" y="45" class="sans lbl">Drama</text>
+      <rect x="92" y="34" width="260" height="14" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="92" y="34" width="258" height="14" rx="5" fill="url(#gRoseAmber)"/>
+      <text x="362" y="45" class="sans valAmber">354.5k · 3.77★</text>
+
+      <text x="0" y="77" class="sans lbl">Action</text>
+      <rect x="92" y="66" width="260" height="14" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="92" y="66" width="188" height="14" rx="5" fill="url(#gRoseAmber)"/>
+      <text x="362" y="77" class="sans lbl">257.5k · 3.49★</text>
+
+      <text x="0" y="109" class="sans lbl">Thriller</text>
+      <rect x="92" y="98" width="260" height="14" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="92" y="98" width="138" height="14" rx="5" fill="url(#gRoseAmber)"/>
+      <text x="362" y="109" class="sans lbl">189.7k · 3.57★</text>
+
+      <text x="0" y="141" class="sans lbl">Sci-Fi</text>
+      <rect x="92" y="130" width="260" height="14" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="92" y="130" width="115" height="14" rx="5" fill="url(#gRoseAmber)"/>
+      <text x="362" y="141" class="sans lbl">157.3k · 3.47★</text>
+
+      <text x="0" y="173" class="sans lbl">Romance</text>
+      <rect x="92" y="162" width="260" height="14" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="92" y="162" width="108" height="14" rx="5" fill="url(#gRoseAmber)"/>
+      <text x="362" y="173" class="sans lbl">147.5k · 3.61★</text>
+
+      <text x="0" y="205" class="sans lbl">Adventure</text>
+      <rect x="92" y="194" width="260" height="14" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="92" y="194" width="98" height="14" rx="5" fill="url(#gRoseAmber)"/>
+      <text x="362" y="205" class="sans lbl">134.0k · 3.48★</text>
+
+      <!-- Highlight box: Highest rated niche -->
+      <rect x="0" y="228" width="516" height="46" rx="10" fill="rgba(79,209,197,0.09)" stroke="rgba(79,209,197,0.35)"/>
+      <text x="14" y="248" class="sans valTeal">Highest-Rated Genres</text>
+      <text x="14" y="264" class="sans muted">Film-Noir 4.08★ (18.3k) · Documentary 3.93★ (7.9k) · War 3.89★ (68.5k) · Horror lowest 3.22★</text>
+    </g>
+  </g>
+
+  <!-- Right Panel: Release Decades Catalogue Size & Mean Rating -->
+  <g transform="translate(608, 24)">
+    <rect class="panel" width="568" height="372" rx="16"/>
+    <text x="22" y="34" class="serif" fill="#f4eef8" font-size="20" font-weight="700">Movies by Release Decade (1920s–2000s)</text>
+    <text x="22" y="54" class="sans muted">Catalogue count (bars, peak 2,283 in 1990s) vs. mean rating (line, peak 4.05★ in 1940s)</text>
+
+    <!-- Legend -->
+    <rect x="22" y="68" width="10" height="10" rx="3" fill="#9b8cff"/>
+    <text x="38" y="77" class="sans muted">Movies in catalogue</text>
+    <line x1="170" y1="73" x2="192" y2="73" stroke="#ffb454" stroke-width="2.5"/>
+    <text x="198" y="77" class="sans muted">Mean rating (3.3★–4.1★)</text>
+
+    <!-- Chart area: y baseline = 310, height = 200 (1990s=2283 -> 175px) -->
+    <!-- x slots: 9 decades at 44, 102, 160, 218, 276, 334, 392, 450, 508 -->
+    <g transform="translate(0, 0)">
+      <line x1="28" y1="310" x2="542" y2="310" stroke="rgba(255,255,255,0.16)"/>
+
+      <!-- Bars: movies [34, 77, 126, 168, 191, 247, 598, 2283, 156] -> heights [3, 6, 10, 13, 15, 19, 46, 175, 12] -->
+      <rect class="barV" x="34" y="305" width="28" height="5" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="92" y="302" width="28" height="8" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="150" y="298" width="28" height="12" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="208" y="295" width="28" height="15" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="266" y="293" width="28" height="17" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="324" y="289" width="28" height="21" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="382" y="262" width="28" height="48" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="440" y="135" width="28" height="175" rx="4" fill="url(#gDecBar)"/>
+      <rect class="barV" x="498" y="296" width="28" height="14" rx="4" fill="url(#gDecBar)"/>
+
+      <!-- Mean rating polyline (scale 3.30 -> y=275, 4.10 -> y=110) -->
+      <!-- 1920s 4.00->131, 1930s 4.02->126, 1940s 4.05->120, 1950s 3.96->139, 1960s 3.92->147, 1970s 3.83->166, 1980s 3.60->213, 1990s 3.47->240, 2000s 3.37->260 -->
+      <polyline fill="none" stroke="#ffb454" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+        stroke-dasharray="600" stroke-dashoffset="600"
+        points="48,131 106,126 164,120 222,139 280,147 338,166 396,213 454,240 512,260">
+        <animate attributeName="stroke-dashoffset" from="600" to="0" dur="1.8s" fill="freeze"/>
+      </polyline>
+
+      <!-- Rating nodes -->
+      <circle cx="48" cy="131" r="4" fill="#ffb454"/>
+      <circle cx="106" cy="126" r="4" fill="#ffb454"/>
+      <circle cx="164" cy="120" r="6" fill="#4fd1c5">
+        <animate attributeName="r" values="5;7.5;5" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="222" cy="139" r="4" fill="#ffb454"/>
+      <circle cx="280" cy="147" r="4" fill="#ffb454"/>
+      <circle cx="338" cy="166" r="4" fill="#ffb454"/>
+      <circle cx="396" cy="213" r="4" fill="#ffb454"/>
+      <circle cx="454" cy="240" r="4.5" fill="#ff6b8b"/>
+      <circle cx="512" cy="260" r="4" fill="#ffb454"/>
+
+      <!-- Callouts -->
+      <text x="164" y="106" text-anchor="middle" class="sans valTeal">4.05★ peak</text>
+      <text x="454" y="126" text-anchor="middle" class="sans valAmber">2,283 films</text>
+      <text x="512" y="248" text-anchor="middle" class="sans muted">3.37★</text>
+
+      <!-- Decade X labels -->
+      <text x="48" y="330" text-anchor="middle" class="sans muted">20s</text>
+      <text x="106" y="330" text-anchor="middle" class="sans muted">30s</text>
+      <text x="164" y="330" text-anchor="middle" class="sans muted">40s</text>
+      <text x="222" y="330" text-anchor="middle" class="sans muted">50s</text>
+      <text x="280" y="330" text-anchor="middle" class="sans muted">60s</text>
+      <text x="338" y="330" text-anchor="middle" class="sans muted">70s</text>
+      <text x="396" y="330" text-anchor="middle" class="sans muted">80s</text>
+      <text x="454" y="330" text-anchor="middle" class="sans lbl">90s</text>
+      <text x="512" y="330" text-anchor="middle" class="sans muted">00s</text>
+    </g>
+  </g>
+</svg>

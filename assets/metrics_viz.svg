@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="100%" role="img" aria-label="CineMatch Animated Model Metrics and Rating Distribution Visualization">
+  <defs>
+    <linearGradient id="vizBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#170d26"/>
+      <stop offset="100%" stop-color="#0c0815"/>
+    </linearGradient>
+    <linearGradient id="barAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffb454"/>
+      <stop offset="100%" stop-color="#ff6b8b"/>
+    </linearGradient>
+    <linearGradient id="barTeal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4fd1c5"/>
+      <stop offset="100%" stop-color="#6cb6ff"/>
+    </linearGradient>
+    <linearGradient id="barViolet" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#9b8cff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffb454" stop-opacity="0.95"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: 'Segoe UI', system-ui, sans-serif; }
+      .serif { font-family: Georgia, serif; }
+      .panel { fill: rgba(255,255,255,0.05); stroke: rgba(255,255,255,0.15); stroke-width: 1.2; }
+      .lbl { fill: rgba(244,238,248,0.88); font-size: 12.5px; }
+      .val { fill: #f4eef8; font-size: 12.5px; font-weight: 700; }
+      .valAmber { fill: #ffb454; font-size: 12.5px; font-weight: 700; }
+      .valTeal { fill: #4fd1c5; font-size: 12.5px; font-weight: 700; }
+      .muted { fill: rgba(244,238,248,0.58); font-size: 11.5px; }
+      @keyframes growX {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+      @keyframes growY {
+        from { transform: scaleY(0); }
+        to { transform: scaleY(1); }
+      }
+      .barH { transform-box: fill-box; transform-origin: left center; animation: growX 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+      .barV { transform-box: fill-box; transform-origin: center bottom; animation: growY 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="430" rx="20" fill="url(#vizBg)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+
+  <!-- Left Panel: Model Performance -->
+  <g transform="translate(24, 24)">
+    <rect class="panel" width="690" height="382" rx="16"/>
+    <text x="24" y="34" class="serif" fill="#f4eef8" font-size="20" font-weight="700">Test-Set Benchmark (100,021 Held-Out Ratings)</text>
+    <text x="24" y="54" class="sans muted">Top-10 Hit-Rate (amber/rose) · Catalogue Coverage (teal) · Rating RMSE labeled</text>
+
+    <rect x="460" y="22" width="10" height="10" rx="3" fill="#ffb454"/>
+    <text x="476" y="31" class="sans muted">Hit-rate@10</text>
+    <rect x="565" y="22" width="10" height="10" rx="3" fill="#4fd1c5"/>
+    <text x="581" y="31" class="sans muted">Coverage</text>
+
+    <g transform="translate(24, 80)">
+      <text x="0" y="14" class="sans lbl">Global mean</text>
+      <text x="0" y="29" class="sans muted">RMSE 1.116</text>
+      <rect x="175" y="4" width="260" height="11" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="175" y="4" width="20" height="11" rx="5" fill="url(#barAmber)"/>
+      <text x="445" y="14" class="sans val">4.2%</text>
+      <rect x="175" y="20" width="260" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+      <rect class="barH" x="175" y="20" width="60" height="8" rx="4" fill="url(#barTeal)"/>
+      <text x="445" y="28" class="sans muted">12.7% cov</text>
+    </g>
+
+    <g transform="translate(24, 128)">
+      <text x="0" y="14" class="sans lbl">Baseline (bias)</text>
+      <text x="0" y="29" class="sans muted">RMSE 0.908</text>
+      <rect x="175" y="4" width="260" height="11" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="175" y="4" width="100" height="11" rx="5" fill="url(#barAmber)"/>
+      <text x="445" y="14" class="sans val">21.1%</text>
+      <rect x="175" y="20" width="260" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+      <rect class="barH" x="175" y="20" width="6" height="8" rx="4" fill="url(#barTeal)"/>
+      <text x="445" y="28" class="sans muted">1.3% cov</text>
+    </g>
+
+    <g transform="translate(24, 176)">
+      <text x="0" y="14" class="sans lbl">Item-based CF (kNN)</text>
+      <text x="0" y="29" class="sans muted">RMSE 0.854</text>
+      <rect x="175" y="4" width="260" height="11" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="175" y="4" width="82" height="11" rx="5" fill="url(#barAmber)"/>
+      <text x="445" y="14" class="sans val">17.4%</text>
+      <rect x="175" y="20" width="260" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+      <rect class="barH" x="175" y="20" width="239" height="8" rx="4" fill="url(#barTeal)"/>
+      <text x="445" y="28" class="sans muted">50.6% cov</text>
+    </g>
+
+    <g transform="translate(24, 224)">
+      <text x="0" y="14" class="sans lbl">Matrix Fact. (ALS)</text>
+      <text x="0" y="29" class="sans muted">RMSE 0.860</text>
+      <rect x="175" y="4" width="260" height="11" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="175" y="4" width="154" height="11" rx="5" fill="url(#barAmber)"/>
+      <text x="445" y="14" class="sans val">32.5%</text>
+      <rect x="175" y="20" width="260" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+      <rect class="barH" x="175" y="20" width="45" height="8" rx="4" fill="url(#barTeal)"/>
+      <text x="445" y="28" class="sans muted">9.5% cov</text>
+    </g>
+
+    <g transform="translate(24, 272)">
+      <text x="0" y="14" class="sans lbl">Hybrid (kNN + ALS)</text>
+      <text x="0" y="29" class="sans muted">RMSE 0.849</text>
+      <rect x="175" y="4" width="260" height="11" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="175" y="4" width="121" height="11" rx="5" fill="url(#barAmber)"/>
+      <text x="445" y="14" class="sans val">25.5%</text>
+      <rect x="175" y="20" width="260" height="8" rx="4" fill="rgba(255,255,255,0.05)"/>
+      <rect class="barH" x="175" y="20" width="143" height="8" rx="4" fill="url(#barTeal)"/>
+      <text x="445" y="28" class="sans muted">30.2% cov</text>
+    </g>
+
+    <g transform="translate(16, 318)">
+      <rect x="0" y="0" width="658" height="46" rx="10" fill="rgba(255,180,84,0.11)" stroke="rgba(255,180,84,0.48)"/>
+      <text x="10" y="19" class="sans valAmber">Final Recommender ★</text>
+      <text x="10" y="35" class="sans muted">RMSE 0.849 · NDCG 0.094</text>
+      <rect x="183" y="9" width="260" height="11" rx="5" fill="rgba(255,255,255,0.08)"/>
+      <rect class="barH" x="183" y="9" width="202" height="11" rx="5" fill="url(#barAmber)"/>
+      <text x="453" y="19" class="sans valAmber">42.6%</text>
+      <rect x="183" y="25" width="260" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+      <rect class="barH" x="183" y="25" width="90" height="8" rx="4" fill="url(#barTeal)"/>
+      <text x="453" y="33" class="sans valTeal">19.1% cov (10× pop)</text>
+    </g>
+  </g>
+
+  <!-- Right Panel: Rating Distribution & Ranker Alpha Curve -->
+  <g transform="translate(734, 24)">
+    <rect class="panel" width="442" height="382" rx="16"/>
+    <text x="22" y="34" class="serif" fill="#f4eef8" font-size="20" font-weight="700">1M Rating Distribution</text>
+    <text x="22" y="54" class="sans muted">Mean 3.582★ · 95.53% matrix sparsity · Median 96/viewer</text>
+
+    <g transform="translate(36, 75)">
+      <line x1="0" y1="135" x2="370" y2="135" stroke="rgba(255,255,255,0.14)"/>
+
+      <rect class="barV" x="18" y="114" width="46" height="21" rx="6" fill="url(#barViolet)"/>
+      <text x="41" y="107" text-anchor="middle" class="sans muted">56k</text>
+      <text x="41" y="154" text-anchor="middle" class="sans lbl">1★</text>
+
+      <rect class="barV" x="88" y="95" width="46" height="40" rx="6" fill="url(#barViolet)"/>
+      <text x="111" y="88" text-anchor="middle" class="sans muted">108k</text>
+      <text x="111" y="154" text-anchor="middle" class="sans lbl">2★</text>
+
+      <rect class="barV" x="158" y="38" width="46" height="97" rx="6" fill="url(#barViolet)"/>
+      <text x="181" y="31" text-anchor="middle" class="sans muted">261k</text>
+      <text x="181" y="154" text-anchor="middle" class="sans lbl">3★</text>
+
+      <rect class="barV" x="228" y="5" width="46" height="130" rx="6" fill="url(#barAmber)"/>
+      <text x="251" y="-2" text-anchor="middle" class="sans valAmber">349k</text>
+      <text x="251" y="154" text-anchor="middle" class="sans lbl">4★</text>
+
+      <rect class="barV" x="298" y="51" width="46" height="84" rx="6" fill="url(#barViolet)"/>
+      <text x="321" y="44" text-anchor="middle" class="sans muted">226k</text>
+      <text x="321" y="154" text-anchor="middle" class="sans lbl">5★</text>
+    </g>
+
+    <g transform="translate(22, 250)">
+      <rect width="398" height="112" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)"/>
+      <text x="16" y="24" class="sans valTeal">Serving Ranker Tuning (Validation Split)</text>
+      <text x="16" y="42" class="sans muted">Score = ALS personal residual + α · item bias</text>
+
+      <polyline fill="none" stroke="#4fd1c5" stroke-width="2.5" stroke-dasharray="360" stroke-dashoffset="360"
+        points="35,88 115,58 195,68 275,92 355,100">
+        <animate attributeName="stroke-dashoffset" from="360" to="0" dur="1.8s" fill="freeze"/>
+      </polyline>
+      <circle cx="35" cy="88" r="3.5" fill="#9b8cff"/>
+      <circle cx="115" cy="58" r="5.5" fill="#ffb454">
+        <animate attributeName="r" values="5;7.5;5" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="195" cy="68" r="3.5" fill="#9b8cff"/>
+      <circle cx="275" cy="92" r="3.5" fill="#9b8cff"/>
+      <circle cx="355" cy="100" r="3.5" fill="#9b8cff"/>
+
+      <text x="35" y="104" text-anchor="middle" class="sans muted">α=0</text>
+      <text x="115" y="76" text-anchor="middle" class="sans valAmber">α=0.25 (41.9%)</text>
+      <text x="195" y="104" text-anchor="middle" class="sans muted">0.5</text>
+      <text x="275" y="104" text-anchor="middle" class="sans muted">1.0</text>
+      <text x="355" y="88" text-anchor="middle" class="sans muted">1.5</text>
+    </g>
+  </g>
+</svg>

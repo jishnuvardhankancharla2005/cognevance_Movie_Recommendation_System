@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineMatch – Movie recommendation dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#f4eef8; --ink-2:rgba(244,238,248,.72); --ink-3:rgba(244,238,248,.48);
+  --glass:rgba(255,255,255,.07); --glass-2:rgba(255,255,255,.12); --edge:rgba(255,255,255,.16); --edge-2:rgba(255,255,255,.3);
+  --amber:#ffb454; --rose:#ff6b8b; --teal:#4fd1c5; --violet:#9b8cff; --sky:#6cb6ff;
+  --serif:'Fraunces','Iowan Old Style',Georgia,serif; --sans:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:#150c1f;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(120% 90% at 10% 0%,#2b1340 0%,#170d26 45%,#0c0914 100%)}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);z-index:-2;opacity:.55;animation:drift 38s ease-in-out infinite alternate}
+.orb.a{width:46vw;height:46vw;left:-10vw;top:-12vw;background:#ff9d3c}
+.orb.b{width:40vw;height:40vw;right:-12vw;top:18vh;background:#e8386a;animation-duration:46s}
+.orb.c{width:44vw;height:44vw;left:28vw;bottom:-24vw;background:#1fb5a6;animation-duration:52s;opacity:.4}
+@keyframes drift{to{transform:translate3d(6vw,5vh,0) scale(1.12)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shell{display:grid;grid-template-columns:236px 1fr;gap:22px;padding:22px;max-width:1640px;margin:0 auto}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 20px 50px -24px rgba(0,0,0,.6)}
+/* sidebar */
+aside{position:sticky;top:22px;height:calc(100vh - 44px);display:flex;flex-direction:column;padding:22px 14px}
+.brand{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:-.02em;padding:0 10px 4px}
+.brand i{font-style:normal;color:var(--amber)}
+.tag{font-size:12px;color:var(--ink-3);padding:0 10px 22px;line-height:1.4}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:13px;color:var(--ink-2);font-size:14px;font-weight:600;transition:background .2s,color .2s}
+nav button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:var(--glass-2);color:var(--ink)}
+nav button.on{background:linear-gradient(100deg,rgba(255,180,84,.28),rgba(255,107,139,.18));color:#fff;box-shadow:0 0 0 1px rgba(255,180,84,.45) inset}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.poster:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.side-foot{margin-top:auto;font-size:12px;color:var(--ink-3);line-height:1.5;padding:12px 10px 0;border-top:1px solid var(--edge)}
+.side-foot b{color:var(--ink-2);font-weight:600}
+/* main */
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:6px 4px 0}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,3.4vw,44px);letter-spacing:-.025em;line-height:1.05}
+.sub{color:var(--ink-2);font-size:14px;margin-top:8px;max-width:62ch;line-height:1.55}
+.view{display:none;flex-direction:column;gap:20px}.view.on{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.grid{display:grid;gap:20px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g12{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.g21{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.card{padding:20px 22px}
+.card h3{font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:-.01em}
+.card .hint{font-size:12.5px;color:var(--ink-3);margin:3px 0 14px;line-height:1.45}
+.chart{position:relative;height:300px}.chart.tall{height:380px}.chart.short{height:240px}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.kpi{padding:18px 20px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--c,var(--amber));opacity:.22;filter:blur(18px)}
+.kpi .v{font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--ink-2);margin-top:4px}.kpi .s{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+/* lists */
+.rank{list-style:none;padding:0;display:flex;flex-direction:column;gap:2px}
+.rank li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:8px 8px;border-radius:12px;font-size:13.5px;cursor:pointer;transition:background .15s}
+.rank li:hover{background:var(--glass-2)}
+.rank .n{color:var(--ink-3);font-variant-numeric:tabular-nums;font-size:12px}
+.rank .m{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+.rank .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{color:var(--amber)}
+/* controls */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:12px;padding:10px 13px;backdrop-filter:blur(10px)}
+select option{background:#24153a;color:#fff}
+input::placeholder{color:var(--ink-3)}
+.btn{all:unset;cursor:pointer;font-size:13.5px;font-weight:600;padding:10px 15px;border-radius:12px;background:var(--glass-2);border:1px solid var(--edge);color:var(--ink);transition:.2s}
+.btn:hover{border-color:var(--edge-2);background:rgba(255,255,255,.18)}
+.btn.pri{background:linear-gradient(100deg,var(--amber),var(--rose));color:#2a1020;border-color:transparent}
+.btn.pri:hover{filter:brightness(1.08)}
+.chip{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--edge);color:var(--ink-2);transition:.15s}
+.chip:hover{border-color:var(--edge-2)}.chip.on{background:rgba(255,180,84,.25);border-color:rgba(255,180,84,.7);color:#fff}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.lbl{font-size:12px;color:var(--ink-3);margin-bottom:5px;display:block}
+/* profile */
+.profile{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:24px;font-weight:700;background:conic-gradient(from 200deg,var(--amber),var(--rose),var(--violet),var(--teal),var(--amber));color:#1a0d24;box-shadow:0 0 0 4px rgba(255,255,255,.1)}
+.stats{display:flex;gap:26px;margin-top:10px;flex-wrap:wrap}.stats div b{display:block;font-family:var(--serif);font-size:22px}.stats div span{font-size:12px;color:var(--ink-3)}
+/* posters */
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:14px}
+.poster{all:unset;cursor:pointer;position:relative;aspect-ratio:2/3;border-radius:16px;padding:14px 13px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid var(--edge);background:linear-gradient(160deg,hsla(var(--h),75%,58%,.62),hsla(calc(var(--h) + 50),70%,32%,.28));backdrop-filter:blur(12px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.poster:hover{transform:translateY(-5px) rotate(-.6deg);border-color:var(--edge-2);box-shadow:0 22px 40px -18px hsla(var(--h),80%,50%,.8)}
+.poster::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 80% 0%,rgba(255,255,255,.3),transparent 60%)}
+.poster .rk{position:absolute;right:11px;top:9px;font-family:var(--serif);font-size:34px;font-weight:700;color:rgba(255,255,255,.28);line-height:1}
+.poster .ti{position:relative;font-family:var(--serif);font-weight:700;font-size:16.5px;line-height:1.15;letter-spacing:-.01em;margin-top:30px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.poster .meta{position:relative;font-size:11.5px;color:rgba(255,255,255,.85);line-height:1.4}
+.poster .pr{font-weight:700;font-size:15px;color:#fff;display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.bar{height:4px;border-radius:9px;background:rgba(255,255,255,.2);margin:6px 0 7px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:9px}
+.mini{display:flex;flex-direction:column;gap:8px}
+.mini .it{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid transparent;font-size:13.5px;cursor:pointer;transition:.15s}
+.mini .it:hover{border-color:var(--edge-2)}
+.mini .it small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+/* heatmap */
+.heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px;font-variant-numeric:tabular-nums}
+.heat th{font-weight:600;color:var(--ink-3);padding:4px;text-align:center}.heat th.rl{text-align:right;padding-right:8px;white-space:nowrap;color:var(--ink-2)}
+.heat td{text-align:center;padding:9px 2px;border-radius:8px;color:#fff;font-weight:600}
+/* table */
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{text-align:right;font-weight:600;color:var(--ink-3);padding:10px 10px;border-bottom:1px solid var(--edge);font-size:12px}.t th:first-child,.t td:first-child{text-align:left}
+.t td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.07);text-align:right;font-variant-numeric:tabular-nums}
+.t tr.best td{background:rgba(255,180,84,.12)}.t tr.best td:first-child{border-left:3px solid var(--amber)}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,180,84,.25);color:#ffd9a3;margin-left:8px;font-weight:600}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:12px;list-style:none;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--glass-2);border:1px solid var(--edge);font-weight:700;font-size:12px;color:var(--amber)}
+.steps b{color:var(--ink)}
+/* drawer */
+#drawer{position:fixed;right:18px;top:18px;bottom:18px;width:min(420px,calc(100vw - 36px));z-index:20;padding:24px;overflow:auto;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.8,.2,1);background:rgba(30,16,48,.55)}
+#drawer.on{transform:none}
+#drawer h2{font-family:var(--serif);font-size:26px;line-height:1.12;letter-spacing:-.02em;margin:6px 28px 8px 0}
+#drawer .x{position:absolute;right:16px;top:16px}
+#drawer h4{font-size:13px;color:var(--ink-3);font-weight:600;margin:20px 0 8px}
+.why{font-size:13.5px;color:var(--ink-2);line-height:1.55;padding:12px 14px;border-radius:14px;background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.3)}
+.empty{color:var(--ink-3);font-size:13.5px;padding:18px 4px}
+.search-res{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.g12,.g21,.g3{grid-template-columns:1fr}}
+@media(max-width:900px){.shell{grid-template-columns:1fr;padding:12px}aside{position:static;height:auto;padding:14px}nav{flex-direction:row;overflow-x:auto}nav button span{display:none}.side-foot,.tag{display:none}.g2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="grain"></div>
+<div class="shell">
+<aside class="glass">
+  <div class="brand">Cine<i>Match</i></div>
+  <div class="tag">Collaborative-filtering movie recommender on MovieLens 1M</div>
+  <nav id="nav">
+    <button data-v="overview" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button>
+    <button data-v="recommender"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg><span>Recommender</span></button>
+    <button data-v="explorer"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Movie explorer</span></button>
+    <button data-v="genres"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Genres</span></button>
+    <button data-v="trends"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Trends</span></button>
+    <button data-v="audience"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.8c1.7.7 2.7 2.4 3 5.2"/></svg><span>Audience</span></button>
+    <button data-v="models"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l3 9M16 7l-3 9M8.5 6h7"/></svg><span>Model performance</span></button>
+  </nav>
+  <div class="side-foot" id="sidefoot"></div>
+</aside>
+<main>
+  <header class="top"><div><h1 id="h1">Overview</h1><p class="sub" id="sub"></p></div></header>
+
+  <section class="view on" id="v-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid g12">
+      <div class="glass card"><h3>How people rate</h3><p class="hint">Ratings skew positive: most scores are 4 or 3 stars, and 1-star ratings are rare.</p><div class="chart"><canvas id="c-rd"></canvas></div></div>
+      <div class="glass card"><h3>Most rated movies</h3><p class="hint">Click a movie for its profile and look-alikes.</p><ol class="rank" id="l-pop"></ol></div>
+    </div>
+    <div class="grid g2">
+      <div class="glass card"><h3>Best rated movies</h3><p class="hint">Bayesian-weighted mean (prior of 50 ratings), movies with 200+ ratings only, so a few fans can't inflate a score.</p><ol class="rank" id="l-top"></ol></div>
+      <div class="glass card"><h3>Few users rate a lot, most rate a little</h3><p class="hint">Users grouped by how many movies they rated. Every user has at least 20 ratings.</p><div class="chart"><canvas id="c-ua"></canvas></div>
+        <p class="hint" id="clean-note" style="margin:12px 0 0"></p></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-recommender">
+    <div class="grid g12">
+      <div class="glass card">
+        <div class="row" style="justify-content:space-between;align-items:flex-end">
+          <div class="profile"><div class="avatar" id="av">1</div><div><h3 id="pname"></h3><div class="hint" id="pdesc" style="margin:2px 0 0"></div><div class="stats" id="pstats"></div></div></div>
+        </div>
+        <div class="chips" id="pfav" style="margin-top:14px"></div>
+      </div>
+      <div class="glass card">
+        <h3>Pick a viewer</h3>
+        <div class="row" style="margin-top:12px">
+          <div><label class="lbl" for="uid">User ID (1–6040)</label><input id="uid" type="number" min="1" max="6040" value="1" style="width:110px"></div>
+          <button class="btn" id="prev" aria-label="Previous user">‹</button><button class="btn" id="next" aria-label="Next user">›</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div><label class="lbl" for="fg">Gender</label><select id="fg"><option value="">Any</option><option value="F">Female</option><option value="M">Male</option></select></div>
+          <div><label class="lbl" for="fa">Age</label><select id="fa"></select></div>
+          <div style="align-self:flex-end"><button class="btn pri" id="rnd">Random match</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid g21">
+      <div class="glass card"><h3>What this viewer rated highest</h3><p class="hint">Their top-rated titles (the signal used to find similar viewers and movies).</p><div class="mini" id="liked"></div>
+        <h3 style="margin-top:24px">Genre mix of the picks</h3><p class="hint">Genres across the recommended movies.</p><div class="chart short"><canvas id="c-recg"></canvas></div></div>
+      <div class="glass card"><div class="row" style="justify-content:space-between"><div><h3>Recommended for this viewer</h3><p class="hint">Unseen movies only (≥30 ratings). Predicted rating shown on each poster. Click one for the reasoning.</p></div></div>
+        <div class="chips" id="gchips" style="margin-bottom:14px"></div><div class="posters" id="recs"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-explorer">
+    <div class="glass card"><h3>Find any movie</h3><p class="hint">Search by title. You'll get its stats and the movies viewers who liked it also liked (item-based similarity).</p>
+      <input id="q" type="search" placeholder="Try “Matrix”, “Toy Story”, “Casablanca”…" style="width:min(520px,100%)" autocomplete="off"><div class="search-res" id="qres"></div></div>
+    <div class="grid g2" id="xdetail" style="display:none">
+      <div class="glass card" id="xinfo"></div>
+      <div class="glass card"><h3>Viewers also liked</h3><p class="hint">Nearest neighbours by adjusted cosine similarity.</p><div class="mini" id="xsim"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-genres">
+    <div class="grid g2">
+      <div class="glass card"><h3>Ratings by genre</h3><p class="hint">A movie counts toward every genre it carries.</p><div class="chart tall"><canvas id="c-gn"></canvas></div></div>
+      <div class="glass card"><h3>Average rating by genre</h3><p class="hint">Film-Noir, Documentary and War rate highest; Horror and Children's lowest.</p><div class="chart tall"><canvas id="c-gm"></canvas></div></div>
+    </div>
+    <div class="grid g12">
+      <div class="glass card"><h3>Genre taste by age group</h3><p class="hint">Average rating per genre. Warmer cells mean that age group likes the genre more.</p><div id="heat" style="overflow:auto"></div></div>
+      <div class="glass card"><h3>Catalogue size vs. attention</h3><p class="hint">Share of movies against share of ratings per genre (%).</p><div class="chart tall"><canvas id="c-gs"></canvas></div></div>
+    </div>
+    <div class="glass card"><h3>Who watches what: women vs. men</h3><p class="hint">Share of each gender's ratings that go to a genre (%).</p><div class="chart tall"><canvas id="c-gg"></canvas></div></div>
+  </section>
+
+  <section class="view" id="v-trends">
+    <div class="glass card"><h3>Rating activity over time</h3><p class="hint">Ratings per month (bars) and monthly average (line). Almost all activity happened in 2000.</p><div class="chart tall"><canvas id="c-mo"></canvas></div></div>
+    <div class="grid g2">
+      <div class="glass card"><h3>Movies by decade of release</h3><p class="hint">Catalogue size (bars) vs. average rating (line). Older films that survive in the catalogue are rated higher.</p><div class="chart"><canvas id="c-dc"></canvas></div></div>
+      <div class="glass card"><h3>When people rate</h3><p class="hint">Ratings by hour of the day (timestamps are UTC).</p><div class="chart"><canvas id="c-hr"></canvas></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="glass card"><h3>Day of week</h3><p class="hint">Volume and mean rating, Monday to Sunday.</p><div class="chart short"><canvas id="c-dw"></canvas></div></div>
+      <div class="glass card"><h3>Popularity vs. quality</h3><p class="hint">Top 15 most-rated movies: number of ratings against mean score.</p><div class="chart short"><canvas id="c-pq"></canvas></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-audience">
+    <div class="grid g3">
+      <div class="glass card"><h3>Gender</h3><p class="hint" id="gtxt"></p><div class="chart short"><canvas id="c-gd"></canvas></div></div>
+      <div class="glass card" style="grid-column:span 2"><h3>Age groups</h3><p class="hint">Viewers per group (bars) and their mean rating (line).</p><div class="chart short"><canvas id="c-ag"></canvas></div></div>
+    </div>
+    <div class="glass card"><h3>Occupations</h3><p class="hint">Number of ratings by occupation (bars) and mean rating (dots).</p><div class="chart tall"><canvas id="c-oc"></canvas></div></div>
+  </section>
+
+  <section class="view" id="v-models">
+    <div class="glass card"><h3>Model comparison</h3><p class="hint">Evaluated on a held-out 10% test set (100,021 ratings) that was never used for tuning. RMSE/MAE: lower is better. Top-10 metrics: relevant = a held-out movie rated 4–5, recommending only unseen movies with ≥30 ratings. The highlighted row is the model that powers the Recommender page. Note: plain popularity scores well on hit-rate here because held-out ratings are mostly of popular movies, but it shows everyone the same ~2% of the catalogue; the personalised models cover 10× more.</p><div style="overflow:auto"><table class="t" id="mt"></table></div></div>
+    <div class="grid g2">
+      <div class="glass card"><h3>Rating error (RMSE)</h3><p class="hint">How far predicted stars are from actual stars. Lower is better.</p><div class="chart short"><canvas id="c-rm"></canvas></div></div>
+      <div class="glass card"><h3>Top-10 recommendation quality</h3><p class="hint">Hit-rate: viewers with ≥1 relevant movie in their list. NDCG rewards putting relevant movies first.</p><div class="chart short"><canvas id="c-rk"></canvas></div></div>
+    </div>
+    <div class="glass card"><h3>How the system was built</h3><ol class="steps" id="steps"></ol></div>
+  </section>
+</main>
+</div>
+<aside id="drawer" class="glass" aria-live="polite"></aside>
+
+<script src="chart.umd.js"></script>
+<script src="data.js"></script>
+<script>
+const D = window.DATA, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => n.toLocaleString('en-US'), esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL = {amber:'#ffb454', rose:'#ff6b8b', teal:'#4fd1c5', violet:'#9b8cff', sky:'#6cb6ff'};
+const PAL = ['#ffb454','#ff6b8b','#4fd1c5','#9b8cff','#6cb6ff','#f6e27a','#ff9a76','#7ee0a5','#d38cff','#ff8fd1'];
+const GH = {Action:8,Adventure:28,Animation:48,"Children's":320,Comedy:48,Crime:350,Documentary:170,Drama:262,Fantasy:285,"Film-Noir":225,Horror:352,Musical:300,Mystery:245,Romance:335,"Sci-Fi":195,Thriller:5,War:25,Western:35};
+const hue = g => GH[g[0]] ?? 260;
+Chart.defaults.color = 'rgba(244,238,248,.72)'; Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 12;
+Chart.defaults.borderColor = 'rgba(255,255,255,.09)'; Chart.defaults.maintainAspectRatio = false; Chart.defaults.animation.duration = 700;
+Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.boxWidth = 8;
+Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(24,12,38,.88)'; Chart.defaults.plugins.tooltip.borderColor = 'rgba(255,255,255,.25)'; Chart.defaults.plugins.tooltip.borderWidth = 1; Chart.defaults.plugins.tooltip.padding = 10; Chart.defaults.plugins.tooltip.cornerRadius = 10;
+const charts = {};
+function mk(id, cfg){ if(charts[id]) charts[id].destroy(); charts[id] = new Chart($('#'+id), cfg); return charts[id]; }
+const grad = (ctx, c1, c2) => { const g = ctx.createLinearGradient(0,0,0,300); g.addColorStop(0,c1); g.addColorStop(1,c2); return g; };
+const barStyle = {borderRadius:8, borderSkipped:false};
+const noGrid = {grid:{display:false}};
+
+const TITLES = {overview:['Overview','What 1 million ratings from 6,040 viewers look like, and how sparse the data is.'],
+ recommender:['Recommender','Pick a viewer to see the movies the model predicts they will rate highest, and why.'],
+ explorer:['Movie explorer','Look up a title and see which movies viewers pair with it.'],
+ genres:['Genres','How genres differ in volume and rating, and how taste changes with age and gender.'],
+ trends:['Trends','Rating activity over time, across release decades and through the week.'],
+ audience:['Audience','Who the 6,040 viewers are.'],
+ models:['Model performance','How each collaborative-filtering approach scored on unseen ratings.']};
+const built = {};
+function show(v){
+  $$('.view').forEach(e => e.classList.toggle('on', e.id === 'v-'+v)); $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#h1').textContent = TITLES[v][0]; $('#sub').textContent = TITLES[v][1]; closeDrawer(); history.replaceState(null,'','#'+v);
+  if(!built[v]){ built[v] = 1; ({overview,recommender:initRec,explorer:initExp,genres,trends,audience,models})[v](); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if(b) show(b.dataset.v); });
+
+/* ---------- movie helpers ---------- */
+const mvt = id => D.movies[id];
+const stars = r => `<span class="star">★</span> ${r.toFixed(2)}`;
+function rankList(el, arr, key){
+  $(el).innerHTML = arr.map((m,i) => `<li data-id="${m.id}"><span class="n">${i+1}</span><span class="t">${esc(m.t)}</span><span class="m">${key==='n'?fmt(m.n)+' ratings':stars(m.b)+' · '+fmt(m.n)}</span></li>`).join('');
+  $(el).onclick = e => { const li = e.target.closest('li'); if(li) openMovie(+li.dataset.id); };
+}
+function openMovie(id, extra){
+  const m = mvt(id); if(!m) return; const sim = D.sim[id] || [];
+  $('#drawer').innerHTML = `<button class="btn x" id="dx" aria-label="Close">✕</button>
+   <div class="chips" style="margin-top:4px">${m.g.map(g=>`<span class="chip on" style="cursor:default">${esc(g)}</span>`).join('')}</div>
+   <h2>${esc(m.t)}</h2><div class="hint" style="margin:0">${m.y ?? ''} · ${fmt(m.n)} ratings · average ${stars(m.r)}</div>
+   ${extra ? `<h4>Why it's recommended</h4><div class="why">${extra}</div>` : ''}
+   <h4>Viewers also liked</h4><div class="mini">${sim.length ? sim.map(([s,c])=>`<div class="it" data-id="${s}"><div>${esc(mvt(s).t)}<small>${mvt(s).g.join(' / ')}</small></div><div class="star">${Math.round(c*100)}%</div></div>`).join('') : '<div class="empty">Not enough ratings for similarity.</div>'}</div>`;
+  $('#drawer').classList.add('on'); $('#dx').onclick = closeDrawer;
+  $('#drawer').querySelectorAll('.it').forEach(e => e.onclick = () => openMovie(+e.dataset.id));
+}
+function closeDrawer(){ $('#drawer').classList.remove('on'); }
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
+
+/* ---------- overview ---------- */
+function countUp(el, to, dec=0, suffix=''){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ el.textContent = to.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suffix; return; }
+  const t0 = performance.now(), dur = 1400;
+  (function f(t){ const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,4); el.textContent = (to*e).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suffix; if(p<1) requestAnimationFrame(f); })(t0);
+}
+function overview(){
+  const k = D.kpi, items = [['ratings',k.ratings,0,'','Ratings',`${k.span[0].slice(0,4)}–${k.span[1].slice(0,4)}`,COL.amber],['users',k.users,0,'','Viewers',`median ${k.median_user} ratings each`,COL.rose],
+    ['movies',k.movies,0,'','Movies',`median ${k.median_movie} ratings each`,COL.teal],['mean',k.mean,2,'','Average rating','out of 5 stars',COL.violet],['sp',k.sparsity,2,'%','Empty matrix','viewer × movie cells with no rating',COL.sky]];
+  $('#kpis').innerHTML = items.map(i=>`<div class="glass kpi" style="--c:${i[6]}"><div class="v" id="k-${i[0]}">0</div><div class="l">${i[4]}</div><div class="s">${i[5]}</div></div>`).join('');
+  items.forEach(i => countUp($('#k-'+i[0]), i[1], i[2], i[3]));
+  const lab = ['1 star','2 stars','3 stars','4 stars','5 stars'];
+  mk('c-rd',{type:'bar',data:{labels:lab,datasets:[{data:D.rating_dist,backgroundColor:c=>grad(c.chart.ctx,'rgba(255,180,84,.95)','rgba(255,107,139,.35)'),...barStyle}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${fmt(c.raw)} ratings (${(100*c.raw/D.kpi.ratings).toFixed(1)}%)`}}},scales:{x:noGrid,y:{ticks:{callback:v=>v/1000+'k'}}}}});
+  rankList('#l-pop', D.top_pop, 'n'); rankList('#l-top', D.top_rated, 'b');
+  mk('c-ua',{type:'bar',data:{labels:D.user_activity.x.map(s=>s.replace(/[()\]]/g,'').replace(',','–').replace(/(\d+)$/,'$1')),datasets:[{label:'Viewers',data:D.user_activity.n,backgroundColor:c=>grad(c.chart.ctx,'rgba(79,209,197,.95)','rgba(155,140,255,.3)'),...barStyle}]},options:{plugins:{legend:{display:false}},scales:{x:{...noGrid,title:{display:true,text:'ratings given per viewer'}},y:{title:{display:true,text:'viewers'}}}}});
+  $('#clean-note').textContent = `Cleaning check: ${fmt(D.kpi.raw)} raw rows → ${fmt(D.kpi.ratings)} kept (no duplicates, nulls, out-of-range scores or orphan ids). Release years extracted from titles; “Godfather, The” style titles fixed.`;
+}
+
+/* ---------- recommender ---------- */
+let curU = 1, gFilter = null;
+function initRec(){
+  $('#fa').innerHTML = '<option value="">Any</option>' + D.age_order.map(a=>`<option>${esc(a)}</option>`).join('');
+  const set = u => { u = Math.max(1,Math.min(6040,u|0)); $('#uid').value = u; renderUser(u); };
+  $('#uid').onchange = () => set(+$('#uid').value); $('#prev').onclick = () => set(curU-1); $('#next').onclick = () => set(curU+1);
+  $('#rnd').onclick = () => { const g = $('#fg').value, a = $('#fa').value; const ids = Object.keys(D.users).filter(i => (!g||D.users[i].g===g) && (!a||D.users[i].a===a)); if(!ids.length) return; set(+ids[Math.floor(Math.random()*ids.length)]); };
+  set(1);
+}
+function renderUser(u){
+  curU = u; gFilter = null; const p = D.users[u], r = D.recs[u];
+  $('#av').textContent = u; $('#pname').textContent = `Viewer #${u}`;
+  $('#pdesc').textContent = `${p.g==='F'?'Woman':'Man'}, age ${p.a}, ${p.o}`;
+  $('#pstats').innerHTML = `<div><b>${p.n}</b><span>movies rated</span></div><div><b>${p.m.toFixed(2)}</b><span>average given</span></div><div><b>${r.rec[0][1].toFixed(1)}</b><span>top predicted</span></div>`;
+  $('#pfav').innerHTML = `<span class="hint" style="margin:0 4px 0 0;align-self:center">Watches mostly</span>` + p.fav.map(g=>`<span class="chip on" style="cursor:default">${esc(g)}</span>`).join('');
+  $('#liked').innerHTML = r.liked.map(([m,s]) => `<div class="it" data-id="${m}"><div>${esc(mvt(m).t)}<small>${mvt(m).g.join(' / ')}</small></div><div class="star">${'★'.repeat(s)}</div></div>`).join('');
+  $('#liked').onclick = e => { const it = e.target.closest('.it'); if(it) openMovie(+it.dataset.id); };
+  const gc = {}; r.rec.forEach(([m]) => mvt(m).g.forEach(g => gc[g] = (gc[g]||0)+1));
+  const ent = Object.entries(gc).sort((a,b)=>b[1]-a[1]);
+  $('#gchips').innerHTML = `<button class="chip on" data-g="">All</button>` + ent.slice(0,8).map(([g,c])=>`<button class="chip" data-g="${esc(g)}">${esc(g)} · ${c}</button>`).join('');
+  $('#gchips').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; gFilter = b.dataset.g || null; $$('#gchips .chip').forEach(c => c.classList.toggle('on', c === b)); drawRecs(); };
+  mk('c-recg',{type:'doughnut',data:{labels:ent.map(e=>e[0]),datasets:[{data:ent.map(e=>e[1]),backgroundColor:PAL,borderWidth:0,spacing:2}]},options:{cutout:'62%',plugins:{legend:{position:'right',labels:{boxWidth:8}}}}});
+  drawRecs();
+}
+function why(u, m){
+  const likedIds = D.recs[u].liked.map(l=>l[0]).filter(l => (D.sim[l]||[]).some(s=>s[0]===m)); 
+  const mm = mvt(m); const fav = D.users[u].fav.filter(g=>mm.g.includes(g));
+  let t = `Predicted rating <b>${D.recs[u].rec.find(r=>r[0]===m)[1].toFixed(2)}</b> for viewer #${u}, from the blend of item-based CF and matrix factorisation. `;
+  if(likedIds.length) t += `It is closely linked to ${likedIds.map(l=>`<b>${esc(mvt(l).t)}</b>`).join(', ')}, which this viewer rated highly. `;
+  if(fav.length) t += `It also matches their favourite genre${fav.length>1?'s':''}: ${fav.join(', ')}. `;
+  if(!likedIds.length && !fav.length) t += `Viewers with similar rating patterns (latent taste factors) rated it highly, even though it sits outside this viewer's usual genres, a discovery pick.`;
+  return t;
+}
+function drawRecs(){
+  const list = D.recs[curU].rec.filter(([m]) => !gFilter || mvt(m).g.includes(gFilter)).slice(0,12);
+  $('#recs').innerHTML = list.map(([m,p],i) => { const x = mvt(m); return `<button class="poster" style="--h:${hue(x.g)}" data-id="${m}"><span class="rk">${D.recs[curU].rec.findIndex(r=>r[0]===m)+1}</span><span class="ti">${esc(x.t)}</span><span class="meta"><span class="pr"><span>★</span>${p.toFixed(2)} predicted</span><span class="bar"><i style="width:${(p-1)/4*100}%"></i></span>${x.y ?? ''} · ${esc(x.g.slice(0,2).join(' / '))}</span></button>`; }).join('') || '<div class="empty">No recommended movies in this genre for this viewer.</div>';
+  $('#recs').onclick = e => { const b = e.target.closest('.poster'); if(b) openMovie(+b.dataset.id, why(curU, +b.dataset.id)); };
+}
+
+/* ---------- explorer ---------- */
+function initExp(){
+  const all = Object.values(D.movies).filter(m => D.sim[m.id]).sort((a,b)=>b.n-a.n);
+  const run = () => { const q = $('#q').value.trim().toLowerCase(); const res = q ? all.filter(m => m.t.toLowerCase().includes(q)).slice(0,8) : all.slice(0,8);
+    $('#qres').innerHTML = res.map(m=>`<div class="mini"><div class="it" data-id="${m.id}"><div>${esc(m.t)} <span style="color:var(--ink-3)">${m.y??''}</span><small>${m.g.join(' / ')}</small></div><div class="star">${m.r.toFixed(2)} ★</div></div></div>`).join('') || '<div class="empty">No movie matches that title.</div>'; };
+  $('#q').oninput = run; run();
+  $('#qres').onclick = e => { const it = e.target.closest('.it'); if(it) showX(+it.dataset.id); };
+  showX(all[0].id);
+}
+function showX(id){
+  const m = mvt(id), sim = D.sim[id] || [];
+  $('#xdetail').style.display = 'grid';
+  $('#xinfo').innerHTML = `<div class="chips">${m.g.map(g=>`<span class="chip on" style="cursor:default">${esc(g)}</span>`).join('')}</div><h3 style="font-size:30px;margin-top:12px;line-height:1.1">${esc(m.t)}</h3><div class="hint">${m.y??''}</div>
+   <div class="stats"><div><b>${fmt(m.n)}</b><span>ratings</span></div><div><b>${m.r.toFixed(2)}</b><span>average</span></div><div><b>${m.b.toFixed(2)}</b><span>weighted score</span></div></div>
+   <p class="hint" style="margin-top:18px">The weighted score pulls movies with few ratings toward the overall average (${D.kpi.mean}), so it is a fairer ranking than the raw mean.</p>`;
+  $('#xsim').innerHTML = sim.map(([s,c])=>`<div class="it" data-id="${s}"><div>${esc(mvt(s).t)}<small>${mvt(s).g.join(' / ')} · ${mvt(s).r.toFixed(2)} ★</small></div><div class="star">${Math.round(c*100)}% similar</div></div>`).join('') || '<div class="empty">Not enough ratings.</div>';
+  $('#xsim').onclick = e => { const it = e.target.closest('.it'); if(it) showX(+it.dataset.id); };
+}
+
+/* ---------- genres ---------- */
+function genres(){
+  const G = D.genres, ord = [...G.names.keys()].sort((a,b)=>G.ratings[b]-G.ratings[a]), names = ord.map(i=>G.names[i]);
+  mk('c-gn',{type:'bar',data:{labels:names,datasets:[{data:ord.map(i=>G.ratings[i]),backgroundColor:c=>grad(c.chart.ctx,'rgba(255,107,139,.95)','rgba(255,180,84,.3)'),...barStyle}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+' ratings'}}},scales:{y:noGrid,x:{ticks:{callback:v=>v/1000+'k'}}}}});
+  const o2 = [...G.names.keys()].sort((a,b)=>G.mean[b]-G.mean[a]);
+  mk('c-gm',{type:'bar',data:{labels:o2.map(i=>G.names[i]),datasets:[{data:o2.map(i=>G.mean[i]),backgroundColor:o2.map((i,j)=>`hsla(${170+j*8},70%,62%,.85)`),...barStyle}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(3)+' average'}}},scales:{y:noGrid,x:{min:3,max:4.2}}}});
+  const tm = G.movies.reduce((a,b)=>a+b,0), tr = G.ratings.reduce((a,b)=>a+b,0);
+  mk('c-gs',{type:'bar',data:{labels:G.names,datasets:[{label:'% of movies',data:G.movies.map(v=>100*v/tm),backgroundColor:'rgba(155,140,255,.8)',...barStyle},{label:'% of ratings',data:G.ratings.map(v=>100*v/tr),backgroundColor:'rgba(255,180,84,.85)',...barStyle}]},options:{scales:{x:{...noGrid,ticks:{maxRotation:60}},y:{ticks:{callback:v=>v+'%'}}}}});
+  const gg = D.gender_genre, go = [...G.names].sort((a,b)=>(gg[b].F+gg[b].M)-(gg[a].F+gg[a].M));
+  mk('c-gg',{type:'bar',data:{labels:go,datasets:[{label:'Women',data:go.map(g=>gg[g].F),backgroundColor:'rgba(255,107,139,.85)',...barStyle},{label:'Men',data:go.map(g=>gg[g].M),backgroundColor:'rgba(108,182,255,.85)',...barStyle}]},options:{scales:{x:{...noGrid,ticks:{maxRotation:60}},y:{ticks:{callback:v=>v+'%'}}}}});
+  // heatmap
+  const ages = D.age_order, vals = Object.values(D.gen_age).flatMap(o=>Object.values(o)), lo = 3.0, hi = 4.3;
+  const gs = [...G.names].sort((a,b)=>G.names.indexOf(a)-G.names.indexOf(b));
+  $('#heat').innerHTML = `<table class="heat"><tr><th></th>${ages.map(a=>`<th>${esc(a)}</th>`).join('')}</tr>` + gs.map(g=>`<tr><th class="rl">${esc(g)}</th>${ages.map(a=>{const v=D.gen_age[g]?.[a]; if(v==null) return '<td></td>'; const t=Math.max(0,Math.min(1,(v-lo)/(hi-lo))); return `<td title="${g} · ${a}: ${v.toFixed(2)}" style="background:hsla(${t*40+(1-t)*270},80%,${45+t*10}%,${.25+.6*t})">${v.toFixed(2)}</td>`}).join('')}</tr>`).join('') + '</table>';
+}
+
+/* ---------- trends ---------- */
+function trends(){
+  const M = D.monthly; const rows = M.x.map((x,i)=>i);
+  mk('c-mo',{data:{labels:M.x,datasets:[{type:'bar',label:'Ratings / month',data:M.n,backgroundColor:c=>grad(c.chart.ctx,'rgba(255,180,84,.9)','rgba(255,107,139,.2)'),...barStyle,yAxisID:'y'},{type:'line',label:'Average rating',data:M.m,borderColor:COL.teal,backgroundColor:COL.teal,tension:.35,pointRadius:2,yAxisID:'y1'}]},
+    options:{interaction:{mode:'index',intersect:false},scales:{x:{...noGrid,ticks:{maxTicksLimit:12}},y:{ticks:{callback:v=>v/1000+'k'}},y1:{position:'right',min:3,max:4.4,grid:{display:false}}}}});
+  const dc = D.decade;
+  mk('c-dc',{data:{labels:dc.x.map(x=>x+'s'),datasets:[{type:'bar',label:'Movies in catalogue',data:dc.movies,backgroundColor:'rgba(155,140,255,.8)',...barStyle,yAxisID:'y'},{type:'line',label:'Average rating',data:dc.mean,borderColor:COL.amber,backgroundColor:COL.amber,tension:.3,yAxisID:'y1'}]},options:{scales:{x:noGrid,y:{},y1:{position:'right',min:3,max:4.3,grid:{display:false}}}}});
+  mk('c-hr',{type:'line',data:{labels:[...Array(24).keys()].map(h=>h+':00'),datasets:[{label:'Ratings',data:D.hour,borderColor:COL.rose,backgroundColor:c=>grad(c.chart.ctx,'rgba(255,107,139,.5)','rgba(255,107,139,0)'),fill:true,tension:.4,pointRadius:0}]},options:{plugins:{legend:{display:false}},scales:{x:{...noGrid,ticks:{maxTicksLimit:8}},y:{ticks:{callback:v=>v/1000+'k'}}}}});
+  mk('c-dw',{data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{type:'bar',label:'Ratings',data:D.dow.n,backgroundColor:'rgba(79,209,197,.8)',...barStyle,yAxisID:'y'},{type:'line',label:'Mean rating',data:D.dow.m,borderColor:COL.amber,backgroundColor:COL.amber,yAxisID:'y1'}]},options:{scales:{x:noGrid,y:{ticks:{callback:v=>v/1000+'k'}},y1:{position:'right',min:3.4,max:3.8,grid:{display:false}}}}});
+  mk('c-pq',{type:'scatter',data:{datasets:[{label:'Movie',data:D.top_pop.map(m=>({x:m.n,y:m.r,t:m.t})),backgroundColor:'rgba(255,180,84,.85)',pointRadius:7,pointHoverRadius:10}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw.t}: ${fmt(c.raw.x)} ratings, ${c.raw.y} ★`}}},scales:{x:{title:{display:true,text:'number of ratings'}},y:{title:{display:true,text:'mean rating'},min:3.4}}}});
+}
+
+/* ---------- audience ---------- */
+function audience(){
+  const g = D.gender; $('#gtxt').textContent = `Women rate ${g.mF>g.mM?'slightly higher':'slightly lower'} on average (${g.mF.toFixed(2)} vs ${g.mM.toFixed(2)}).`;
+  mk('c-gd',{type:'doughnut',data:{labels:['Women','Men'],datasets:[{data:[g.F,g.M],backgroundColor:[COL.rose,COL.sky],borderWidth:0,spacing:3}]},options:{cutout:'66%',plugins:{legend:{position:'bottom'}}}});
+  const a = D.age; mk('c-ag',{data:{labels:a.x,datasets:[{type:'bar',label:'Viewers',data:a.n,backgroundColor:'rgba(155,140,255,.85)',...barStyle,yAxisID:'y'},{type:'line',label:'Mean rating',data:a.m,borderColor:COL.amber,backgroundColor:COL.amber,tension:.3,yAxisID:'y1'}]},options:{scales:{x:noGrid,y:{},y1:{position:'right',min:3.4,max:3.8,grid:{display:false}}}}});
+  const o = D.occupation; mk('c-oc',{data:{labels:o.x,datasets:[{type:'bar',label:'Ratings',data:o.n,backgroundColor:c=>grad(c.chart.ctx,'rgba(79,209,197,.9)','rgba(155,140,255,.25)'),...barStyle,yAxisID:'y'},{type:'line',label:'Mean rating',data:o.m,showLine:false,pointRadius:5,backgroundColor:COL.amber,borderColor:COL.amber,yAxisID:'y1'}]},options:{scales:{x:{...noGrid,ticks:{maxRotation:55}},y:{ticks:{callback:v=>v/1000+'k'}},y1:{position:'right',min:3.3,max:3.9,grid:{display:false}}}}});
+}
+
+/* ---------- models ---------- */
+function models(){
+  const M = D.models, bestR = Math.min(...M.filter(m=>m.rmse).map(m=>m.rmse)), bestRn = M.find(m=>m.rmse===bestR).name, bestH = Math.max(...M.map(m=>m.hit_rate)), f = (v,d=3)=>v==null?'–':v.toFixed(d);
+  $('#mt').innerHTML = `<tr><th>Model</th><th>RMSE</th><th>MAE</th><th>Precision@10</th><th>Recall@10</th><th>Hit-rate@10</th><th>NDCG@10</th><th>Catalogue coverage</th></tr>` + M.map(m=>`<tr class="${m.name.startsWith('Final')?'best':''}"><td>${esc(m.name)}${m.name===bestRn?'<span class="badge">best RMSE</span>':''}${m.hit_rate===bestH?'<span class="badge">best top-10</span>':''}</td><td>${f(m.rmse)}</td><td>${f(m.mae)}</td><td>${f(m.precision)}</td><td>${f(m.recall)}</td><td>${(m.hit_rate*100).toFixed(1)}%</td><td>${f(m.ndcg)}</td><td>${(m.coverage*100).toFixed(1)}%</td></tr>`).join('');
+  const R = M.filter(m=>m.rmse && !m.name.startsWith('Final'));
+  mk('c-rm',{type:'bar',data:{labels:R.map(m=>m.name.replace(' (','\n(').split('\n')),datasets:[{data:R.map(m=>m.rmse),backgroundColor:R.map(m=>m.name===bestRn?'rgba(255,180,84,.95)':'rgba(155,140,255,.65)'),...barStyle}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'RMSE '+c.raw.toFixed(4)}}},scales:{x:{...noGrid,ticks:{font:{size:10.5}}},y:{min:.8}}}});
+  mk('c-rk',{type:'bar',data:{labels:M.map(m=>m.name.split(' (')[0]),datasets:[{label:'Hit-rate@10',data:M.map(m=>m.hit_rate),backgroundColor:'rgba(255,107,139,.85)',...barStyle},{label:'NDCG@10',data:M.map(m=>m.ndcg),backgroundColor:'rgba(79,209,197,.85)',...barStyle}]},options:{scales:{x:{...noGrid,ticks:{font:{size:10.5}}},y:{ticks:{callback:v=>(v*100)+'%'}}}}});
+  const c = D.config;
+  $('#steps').innerHTML = [
+   `<b>Clean.</b> Parsed the three MovieLens files, dropped duplicates/nulls/out-of-range scores, extracted release year, normalised titles, decoded age and occupation codes.`,
+   `<b>Split.</b> Random 80 / 10 / 10 split of ratings into train (${fmt(c.split.train)}), validation (${fmt(c.split.val)}) and test (${fmt(c.split.test)}). Tuning used validation only.`,
+   `<b>Baseline.</b> Regularised global mean + viewer bias + movie bias (some viewers rate harsh, some movies are simply loved).`,
+   `<b>Item-based collaborative filtering.</b> Cosine similarity between movies on baseline residuals, shrunk by number of shared raters, keeping the ${c.knn.k} nearest neighbours (shrinkage ${c.knn.shrink}). Validation RMSE ${c.knn.val_rmse.toFixed(4)}.`,
+   `<b>Matrix factorisation (ALS).</b> ${c.als.k} latent taste factors per viewer and movie, regularisation ${c.als.lam}, alternating least squares. Validation RMSE ${c.als.val_rmse.toFixed(4)}.`,
+   `<b>Hybrid.</b> Predicted rating = ${(c.w_als*100).toFixed(0)}% ALS + ${((1-c.w_als)*100).toFixed(0)}% item-kNN, weight chosen on validation data.`,
+   `<b>Serve.</b> Final models were refit on all ratings. Each viewer's top-20 is ranked by the ALS personal-taste score plus a small item-quality nudge (weight ${c.alpha}, tuned on validation: it lifted hit-rate from 32% to 42% and doubled catalogue coverage versus the full-bias ranking). Each pick shows the hybrid's predicted rating, and only unseen movies with at least 30 ratings are eligible.`].map(s=>`<li><span>${s}</span></li>`).join('');
+}
+
+$('#sidefoot').innerHTML = `<b>Hybrid CF model</b><br>RMSE ${D.models.find(m=>m.name.startsWith('Hybrid')).rmse.toFixed(3)} on unseen ratings<br>Hit-rate@10 ${(D.models.find(m=>m.name.startsWith('Final')).hit_rate*100).toFixed(0)}%`;
+const start = location.hash.slice(1); show(TITLES[start] ? start : 'overview');
+</script>
+</body>
+</html>

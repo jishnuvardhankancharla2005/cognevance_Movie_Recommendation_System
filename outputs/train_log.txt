@@ -1,0 +1,21 @@
+cleaned 1000209 -> 1000209 ratings; 6040 users; 3706 movies
+baseline val (0.9100654541055513, 0.7198035422912468)
+ knn 80 50 0.8613 9s
+ knn 150 50 0.8571 13s
+ knn 150 100 0.8565 17s
+ knn 300 100 0.8566 22s
+ als 60 20 0.866 35s
+ als 100 25 0.863 55s
+ als 100 35 0.8732 75s
+hybrid w_als 0.4
+Global mean 1.1165 0.9332 {'precision': 0.004, 'recall': 0.004, 'hit_rate': 0.042, 'ndcg': 0.005, 'coverage': 0.127}
+Baseline (user+item bias) 0.9082 0.7181 {'precision': 0.027, 'recall': 0.031, 'hit_rate': 0.211, 'ndcg': 0.033, 'coverage': 0.013}
+Item-based CF (kNN) 0.8542 0.6658 {'precision': 0.025, 'recall': 0.019, 'hit_rate': 0.174, 'ndcg': 0.029, 'coverage': 0.506}
+Matrix Factorisation (ALS) 0.8602 0.6745 {'precision': 0.051, 'recall': 0.051, 'hit_rate': 0.325, 'ndcg': 0.071, 'coverage': 0.095}
+Hybrid (kNN + ALS) 0.8486 0.6642 {'precision': 0.039, 'recall': 0.034, 'hit_rate': 0.255, 'ndcg': 0.048, 'coverage': 0.302}
+done 82s
+models fit 41s
+recs built 45s
+done 46s
+{'g': 'F', 'a': '<18', 'o': 'K-12 student', 'n': 53, 'm': 4.19, 'fav': ['Drama', "Children's", 'Animation']}
+['Dances with Wolves', 'Forrest Gump', 'Jaws', 'GoodFellas', 'Patton', 'The Lion King', "It's a Wonderful Life", 'The Exorcist']
